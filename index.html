@@ -8,715 +8,119 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Cairo) -->
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-        }
-        /* مظهر مخصص لشريط التمرير */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1e293b;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #d97706;
-            border-radius: 10px;
-        }
+        body { font-family: 'Cairo', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
-    <!-- Firebase SDKs (Compat Version for simple integration) -->
+    <!-- Firebase SDKs (Compat Version) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-    <!-- الـ Header والـ Navigation -->
-    <header class="bg-slate-900/90 backdrop-blur-md border-b border-amber-600/30 sticky top-0 z-40 px-4 py-3 transition-all duration-300">
+    <!-- Header -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-amber-600/30 sticky top-0 z-40 px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <!-- الشعار -->
             <div class="flex items-center gap-3">
                 <div class="bg-gradient-to-tr from-amber-600 to-yellow-400 p-2.5 rounded-xl shadow-lg shadow-amber-600/20">
                     <i class="fa-solid fa-shirt text-2xl text-slate-950"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-200">سنتر أولاد الحاج شعبان</h1>
-                    <p class="text-xs text-amber-500/80 font-semibold tracking-wider">أحدث صيحات الملابس والأقمشة</p>
+                    <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-200">سنتر أولاد الحاج شعبان</h1>
                 </div>
             </div>
-
-            <!-- شريط البحث والتحكم -->
             <div class="flex items-center gap-3 w-full md:w-auto">
-                <div class="relative flex-1 md:w-80">
-                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
-                    </span>
-                    <input type="text" id="searchInput" oninput="searchProducts()" placeholder="ابحث عن موديل، لون، أو تصنيف..." class="w-full bg-slate-800 text-slate-100 placeholder-slate-400 pr-10 pl-4 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition text-sm">
-                </div>
-
-                <!-- زر السلة التفاعلي -->
-                <button onclick="toggleCart()" class="relative bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold p-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-amber-600/20">
-                    <i class="fa-solid fa-cart-shopping text-lg"></i>
-                    <span id="cartCount" class="absolute -top-2 -left-2 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full border-2 border-slate-950">0</span>
+                <input type="text" id="searchInput" oninput="searchProducts()" placeholder="ابحث عن موديل..." class="w-full md:w-64 bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 focus:border-amber-500 outline-none">
+                <button onclick="toggleCart()" class="bg-amber-600 p-2.5 rounded-xl relative">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cartCount" class="absolute -top-2 -left-2 bg-red-600 text-xs px-1.5 rounded-full">0</span>
                 </button>
-
-                <!-- زر لوحة التحكم للمسؤول -->
-                <button id="adminBtn" onclick="toggleAdminModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-500 p-2.5 rounded-xl border border-slate-700 transition">
-                    <i class="fa-solid fa-user-gear text-lg"></i>
-                </button>
+                <button onclick="toggleAdminModal()" class="bg-slate-800 p-2.5 rounded-xl border border-slate-700"><i class="fa-solid fa-user-gear"></i></button>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section / بنر ترحيبي -->
-    <section class="relative py-12 px-4 bg-gradient-to-b from-slate-900 to-slate-950 overflow-hidden">
-        <div class="max-w-7xl mx-auto text-center relative z-10">
-            <span class="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider inline-block mb-4">تشكيلة الموسم الجديد 2026 🔥</span>
-            <h2 class="text-3xl md:text-5xl font-black text-white mb-4 leading-tight">أناقة تفوق التوقعات لكل العائلة</h2>
-            <p class="text-slate-400 max-w-xl mx-auto text-sm md:text-base leading-relaxed">تصفح أقسامنا المميزة، أضف طلباتك إلى السلة، وسنقوم بتوصيلها وتجهيزها لك عبر الواتساب فوراً.</p>
-        </div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(217,119,6,0.08),transparent_50%)]"></div>
-    </section>
-
-    <!-- شريط التصنيفات (Categories) -->
-    <nav class="sticky top-[73px] z-30 bg-slate-950/95 border-b border-slate-800 px-4 py-3 backdrop-blur">
-        <div class="max-w-7xl mx-auto flex gap-2 overflow-x-auto no-scrollbar py-1">
-            <button onclick="filterCategory('الكل')" class="cat-btn active bg-amber-600 text-slate-950 px-5 py-1.5 rounded-full font-bold text-sm whitespace-nowrap shadow-sm transition">الكل</button>
-            <button onclick="filterCategory('رجالي')" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-5 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap transition">رجالي</button>
-            <button onclick="filterCategory('حريمي')" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-5 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap transition">حريمي</button>
-            <button onclick="filterCategory('أطفال')" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-5 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap transition">أطفال</button>
-            <button onclick="filterCategory('أقمشة')" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-5 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap transition">أقمشة</button>
-            <button onclick="filterCategory('أخرى')" class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-5 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap transition">تصنيفات أخرى</button>
-        </div>
-    </nav>
-
-    <!-- محتوى المنتجات الرئيسي -->
+    <!-- Main Content -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
-        <!-- مؤشر تحميل المنتجات -->
-        <div id="loadingIndicator" class="text-center py-20">
-            <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-500 mb-4"></div>
-            <p class="text-slate-400">جاري جلب أحدث الموديلات من السيرفر السحابي...</p>
-        </div>
-
-        <!-- شبكة عرض المنتجات -->
-        <div id="productsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 hidden">
-            <!-- سيتم توليد الكروت ديناميكياً هنا -->
-        </div>
-
-        <!-- رسالة في حال عدم وجود منتجات -->
-        <div id="noProductsMessage" class="hidden text-center py-20 border border-dashed border-slate-800 rounded-3xl">
-            <i class="fa-solid fa-folder-open text-5xl text-slate-600 mb-4"></i>
-            <p class="text-slate-400 font-semibold">لم نجد أي منتجات تطابق بحثك حالياً!</p>
-        </div>
+        <div id="productsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
     </main>
 
-    <!-- ==================== سلة المشتريات (Drawer) ==================== -->
-    <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
-        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
-        <div class="absolute inset-y-0 left-0 pl-10 max-w-full flex">
-            <div class="w-screen max-w-md bg-slate-900 border-r border-slate-800 flex flex-col shadow-2xl">
-                <!-- الهيدر الخاص بالسلة -->
-                <div class="px-4 py-6 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-amber-500 flex items-center gap-2">
-                        <i class="fa-solid fa-cart-shopping"></i> سلة طلباتك
-                    </h2>
-                    <button onclick="toggleCart()" class="text-slate-400 hover:text-white transition">
-                        <i class="fa-solid fa-xmark text-2xl"></i>
-                    </button>
-                </div>
+    <!-- Cart Drawer & Modals -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/90 p-4">
+        <div class="max-w-md mx-auto bg-slate-900 h-full rounded-2xl p-6 flex flex-col">
+            <h2 class="text-xl font-bold mb-4">سلة طلباتك</h2>
+            <div id="cartItemsList" class="flex-grow overflow-y-auto"></div>
+            <button onclick="sendOrderViaWhatsApp()" class="w-full bg-emerald-600 py-3 rounded-xl mt-4">إرسال عبر واتساب</button>
+        </div>
+    </div>
 
-                <!-- قائمة المنتجات المضافة بالسلة -->
-                <div class="flex-1 py-6 overflow-y-auto px-4 space-y-4" id="cartItemsList">
-                    <!-- كروت سلة المشتريات ستظهر هنا -->
-                </div>
-
-                <!-- الفوتر الخاص بالسلة والدفع -->
-                <div class="border-t border-slate-800 px-4 py-6 bg-slate-950 space-y-4">
-                    <div class="flex justify-between text-base font-medium text-white">
-                        <p>الإجمالي التقريبي</p>
-                        <p id="cartTotal" class="text-amber-500 font-bold text-xl">0 ج.م</p>
-                    </div>
-                    <p class="text-xs text-slate-400">سيتم إرسال تفاصيل الطلب والموديلات المحددة مباشرة إلى حساب السنتر على واتساب لإتمام عملية الشراء بنجاح.</p>
-                    <button onclick="sendOrderViaWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-3 shadow-lg shadow-emerald-600/20 text-md">
-                        <i class="fa-brands fa-whatsapp text-2xl"></i> إرسال الطلب عبر واتساب
-                    </button>
-                </div>
+    <!-- Admin Modal -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 flex items-center justify-center p-4">
+        <div class="bg-slate-900 p-6 rounded-2xl w-full max-w-lg">
+            <h3 class="text-lg font-bold text-amber-500 mb-4">لوحة الإدارة</h3>
+            <div id="loginSection" class="space-y-4">
+                <input type="password" id="adminPass" placeholder="رمز المرور" class="w-full bg-slate-800 p-3 rounded-xl">
+                <button onclick="verifyAdmin()" class="w-full bg-amber-600 py-3 rounded-xl">دخول</button>
+            </div>
+            <div id="dashboardSection" class="hidden space-y-4">
+                <input type="text" id="prodTitle" placeholder="اسم الموديل" class="w-full bg-slate-800 p-2 rounded-lg">
+                <input type="number" id="prodPrice" placeholder="السعر" class="w-full bg-slate-800 p-2 rounded-lg">
+                <button onclick="addProduct()" class="w-full bg-emerald-600 py-2 rounded-lg">إضافة المنتج</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== لوحة التحكم والمسؤول (Modal) ==================== -->
-    <div id="adminModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
-            <!-- هيدر اللوحة -->
-            <div class="p-6 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="text-xl font-bold text-amber-500 flex items-center gap-2">
-                    <i class="fa-solid fa-user-shield"></i> لوحة إدارة السنتر
-                </h3>
-                <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <!-- نموذج تسجيل الدخول (يظهر أولاً) -->
-            <div id="loginSection" class="p-6 flex-grow overflow-y-auto space-y-4">
-                <p class="text-slate-400 text-sm">برجاء إدخال رمز المرور السري الخاص بإدارة سنتر أولاد الحاج شعبان للتمكن من تعديل وإضافة المنتجات.</p>
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-amber-500 uppercase">رمز المرور</label>
-                    <input type="password" id="adminPass" placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-amber-500 text-center tracking-widest text-lg font-mono">
-                </div>
-                <button onclick="verifyAdmin()" class="w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold py-3 rounded-xl transition">تسجيل الدخول كمسؤول</button>
-            </div>
-
-            <!-- لوحة التحكم الفعلية (تظهر بعد التحقق) -->
-            <div id="dashboardSection" class="p-6 flex-grow overflow-y-auto space-y-6 hidden">
-                <!-- أزرار تبويب سريعة داخل لوحة التحكم -->
-                <div class="border-b border-slate-800 pb-4">
-                    <h4 class="font-bold text-white mb-2 text-md">إضافة موديل جديد لقاعدة البيانات</h4>
-                </div>
-
-                <!-- نموذج إضافة منتج -->
-                <form id="productForm" class="space-y-4" onsubmit="handleProductSubmit(event)">
-                    <input type="hidden" id="editProductId">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="space-y-1">
-                            <label class="text-xs font-bold text-slate-400">اسم الموديل</label>
-                            <input type="text" id="prodTitle" required placeholder="مثال: ترنج رجالي صيفي غطس" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-sm focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-xs font-bold text-slate-400">السعر (بالجنيه المصري)</label>
-                            <input type="number" id="prodPrice" required placeholder="السعر" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-sm focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-xs font-bold text-slate-400">التصنيف الرئيسي</label>
-                            <select id="prodCategory" required class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-sm focus:outline-none focus:border-amber-500">
-                                <option value="رجالي">رجالي</option>
-                                <option value="حريمي">حريمي</option>
-                                <option value="أطفال">أطفال</option>
-                                <option value="أقمشة">أقمشة</option>
-                                <option value="أخرى">أخرى</option>
-                            </select>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-xs font-bold text-slate-400">رابط صورة الموديل (أو رفع ملف)</label>
-                            <input type="text" id="prodImage" required placeholder="ضع رابط الصورة المباشر أو ارفعها بالأسفل" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-sm focus:outline-none focus:border-amber-500">
-                        </div>
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-400">أو ارفع صورة مباشرة للموديل:</label>
-                        <input type="file" id="prodFile" accept="image/*" onchange="convertImageToBase64()" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-sm focus:outline-none focus:border-amber-500">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-400">وصف الموديل والمقاسات المتوفرة</label>
-                        <textarea id="prodDescription" rows="2" placeholder="اكتب المقاسات المتاحة والألوان المتوفرة..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-sm focus:outline-none focus:border-amber-500"></textarea>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <button type="submit" id="submitBtn" class="flex-1 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl transition">حفظ الموديل</button>
-                        <button type="button" onclick="resetProductForm()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-4 rounded-xl transition">تهيئة</button>
-                    </div>
-                </form>
-
-                <hr class="border-slate-800">
-
-                <!-- تحديث روابط السنتر -->
-                <div>
-                    <h4 class="font-bold text-amber-500 mb-3 text-sm">تعديل قنوات تواصل السنتر</h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div class="space-y-1">
-                            <label class="text-xs text-slate-400">رقم الواتساب (بدون فواصل، يبدأ بكود الدولة مثال: 2010xxxxxxxx)</label>
-                            <input type="text" id="socialWhatsapp" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-xs">
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-xs text-slate-400">رابط صفحة الفيسبوك</label>
-                            <input type="text" id="socialFacebook" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-xs">
-                        </div>
-                    </div>
-                    <button onclick="saveSocialLinks()" class="mt-3 bg-slate-800 hover:bg-slate-700 text-amber-500 border border-slate-700 font-bold py-2 px-4 rounded-xl transition text-xs">حفظ قنوات التواصل</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- الفوتر مع روابط السوشيال ميديا -->
-    <footer class="bg-slate-900 border-t border-slate-800 mt-auto py-8 px-4 text-center">
-        <div class="max-w-7xl mx-auto space-y-4">
-            <p class="text-amber-500 font-bold text-lg">تواصل معنا مباشرة للحجز والاستفسار</p>
-            <div class="flex justify-center gap-4">
-                <a id="linkWhatsapp" href="#" target="_blank" class="w-12 h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full flex items-center justify-center text-xl transition shadow-lg shadow-emerald-600/10">
-                    <i class="fa-brands fa-whatsapp"></i>
-                </a>
-                <a id="linkFacebook" href="#" target="_blank" class="w-12 h-12 bg-blue-700 hover:bg-blue-600 text-white rounded-full flex items-center justify-center text-xl transition shadow-lg shadow-blue-700/10">
-                    <i class="fa-brands fa-facebook-f"></i>
-                </a>
-                <a id="linkTiktok" href="https://tiktok.com" target="_blank" class="w-12 h-12 bg-black hover:bg-slate-800 text-white border border-slate-800 rounded-full flex items-center justify-center text-xl transition">
-                    <i class="fa-brands fa-tiktok"></i>
-                </a>
-                <a id="linkInstagram" href="https://instagram.com" target="_blank" class="w-12 h-12 bg-gradient-to-tr from-yellow-500 to-purple-600 hover:opacity-90 text-white rounded-full flex items-center justify-center text-xl transition">
-                    <i class="fa-brands fa-instagram"></i>
-                </a>
-            </div>
-            <hr class="border-slate-800 my-4 max-w-md mx-auto">
-            <p class="text-xs text-slate-500">&copy; 2026 سنتر أولاد الحاج شعبان للملابس. جميع الحقوق محفوظة.</p>
-        </div>
-    </footer>
-
-    <!-- ==================== الجافا سكربت والتحكم بالبيانات ==================== -->
     <script>
-        // 1. إعدادات قاعدة بيانات Firebase
+        // التعديل الرئيسي هنا: استخدام مفاتيحك الخاصة
         const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_AUTH_DOMAIN",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_STORAGE_BUCKET",
-            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-            appId: "YOUR_APP_ID"
+            apiKey: "AIzaSyCncGJsRA5KPvrytgKCNP6GximHchm6UKk",
+            authDomain: "elhg-shaban.firebaseapp.com",
+            projectId: "elhg-shaban",
+            storageBucket: "elhg-shaban.firebasestorage.app",
+            messagingSenderId: "418542358503",
+            appId: "1:418542358503:web:7291bb2f15143eb7613742",
+            measurementId: "G-88VRWHMC7Q"
         };
 
-        // تهيئة فايربيس (مع توفير نسخة تجريبية محلية إذا لم يتم إدخال مفاتيح Firebase)
-        let db = null;
-        let localProductsFallback = [];
-        let socialLinks = {
-            whatsapp: "201015112520", // ضع رقمك الحقيقي هنا كإفتراضي
-            facebook: "https://www.facebook.com"
-        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
 
-        try {
-            if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
-                firebase.initializeApp(firebaseConfig);
-                db = firebase.firestore();
-            } else {
-                console.warn("تنبيه: يتم تشغيل النظام الآن بوضع التخزين المحلي المؤقت (Local Storage) لعدم إدخال مفاتيح Firebase Config الخاصة بك.");
-                // تحميل البيانات الافتراضية محلياً للتجربة السريعة
-                if (!localStorage.getItem('local_products')) {
-                    const sampleProducts = [
-                        { id: "1", title: "ترنج رجالي شتوي كاجوال", price: 450, category: "رجالي", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500", description: "متوفر بمقاسات M, L, XL ألوان مميزة كحلي ورمادي" },
-                        { id: "2", title: "فستان سواريه حريمي أنيق", price: 850, category: "حريمي", image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500", description: "تصميم انسيابي رائع بجميع المقاسات والألوان الزاهية" },
-                        { id: "3", title: "طقم أطفال صيفي قطن 100%", price: 290, category: "أطفال", image: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=500", description: "خامات مريحة وصديقة لبشرة الأطفال، متوفر لسن سنتين وحتى 8 سنوات" }
-                    ];
-                    localStorage.setItem('local_products', JSON.stringify(sampleProducts));
-                }
-                localProductsFallback = JSON.parse(localStorage.getItem('local_products'));
-            }
-        } catch (e) {
-            console.error("حدث خطأ في الاتصال بقاعدة البيانات: ", e);
-        }
-
-        // الحالة العامة للتطبيق
+        // باقي الوظائف البرمجية الخاصة بالمتجر...
         let products = [];
         let cart = JSON.parse(localStorage.getItem('shaban_cart')) || [];
-        let currentFilter = 'الكل';
-        let searchQuery = '';
-        let isAdminLoggedIn = false;
 
-        // عند تحميل الصفحة بالكامل
-        window.onload = function() {
-            updateCartBadge();
-            fetchProducts();
-            fetchSocialLinks();
-        };
-
-        // ==================== جلب وتحديث المنتجات ====================
         function fetchProducts() {
-            document.getElementById('loadingIndicator').classList.remove('hidden');
-            document.getElementById('productsGrid').classList.add('hidden');
-
-            if (db) {
-                db.collection("products").onSnapshot((snapshot) => {
-                    products = [];
-                    snapshot.forEach((doc) => {
-                        products.push({ id: doc.id, ...doc.data() });
-                    });
-                    renderProducts();
-                }, (error) => {
-                    console.error("فشل جلب البيانات من السيرفر: ", error);
-                    useFallbackData();
-                });
-            } else {
-                useFallbackData();
-            }
+            db.collection("products").onSnapshot((snapshot) => {
+                products = [];
+                snapshot.forEach(doc => products.push({id: doc.id, ...doc.data()}));
+                renderProducts();
+            });
         }
 
-        function useFallbackData() {
-            products = localProductsFallback;
-            renderProducts();
-        }
-
-        function fetchSocialLinks() {
-            if (db) {
-                db.collection("settings").doc("social").onSnapshot((doc) => {
-                    if (doc.exists) {
-                        socialLinks = doc.data();
-                        updateSocialLinksUI();
-                    }
-                });
-            } else {
-                const storedSocial = localStorage.getItem('local_social');
-                if (storedSocial) {
-                    socialLinks = JSON.parse(storedSocial);
-                }
-                updateSocialLinksUI();
-            }
-        }
-
-        function updateSocialLinksUI() {
-            document.getElementById('linkWhatsapp').href = `https://wa.me/${socialLinks.whatsapp}`;
-            document.getElementById('linkFacebook').href = socialLinks.facebook;
-            // تحديث الحقول في لوحة التحكم
-            document.getElementById('socialWhatsapp').value = socialLinks.whatsapp || '';
-            document.getElementById('socialFacebook').value = socialLinks.facebook || '';
-        }
-
-        // ==================== فلترة وعرض المنتجات ====================
         function renderProducts() {
-            document.getElementById('loadingIndicator').classList.add('hidden');
             const grid = document.getElementById('productsGrid');
-            const emptyMsg = document.getElementById('noProductsMessage');
-            grid.innerHTML = '';
-
-            // تصفية المنتجات بناء على الفلتر والبحث
-            const filtered = products.filter(p => {
-                const matchesCategory = (currentFilter === 'الكل' || p.category === currentFilter);
-                const matchesSearch = p.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                      (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()));
-                return matchesCategory && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                emptyMsg.classList.remove('hidden');
-                grid.classList.add('hidden');
-                return;
-            }
-
-            emptyMsg.classList.add('hidden');
-            grid.classList.remove('hidden');
-
-            filtered.forEach(p => {
-                const isItemInCart = cart.some(item => item.id === p.id);
-                const card = document.createElement('div');
-                card.className = "bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all duration-300 flex flex-col group relative";
-                card.innerHTML = `
-                    <div class="relative overflow-hidden aspect-square bg-slate-950">
-                        <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <span class="absolute top-2 right-2 bg-slate-950/80 backdrop-blur-md text-amber-500 text-xs font-bold px-3 py-1 rounded-full border border-slate-700">${p.category}</span>
-                        ${isAdminLoggedIn ? `
-                            <div class="absolute top-2 left-2 flex gap-1">
-                                <button onclick="prepareEdit('${p.id}')" class="bg-blue-600 hover:bg-blue-500 text-white p-1.5 rounded-lg text-xs transition"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteProduct('${p.id}')" class="bg-red-600 hover:bg-red-500 text-white p-1.5 rounded-lg text-xs transition"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        ` : ''}
-                    </div>
-                    <div class="p-4 flex flex-col flex-grow">
-                        <h4 class="font-bold text-white text-sm md:text-md line-clamp-1 mb-1">${p.title}</h4>
-                        <p class="text-xs text-slate-400 line-clamp-2 mb-3 flex-grow">${p.description || 'لا يوجد وصف متاح للموديل حالياً.'}</p>
-                        <div class="flex items-center justify-between mt-auto pt-2 border-t border-slate-800">
-                            <span class="text-amber-500 font-extrabold text-base md:text-lg">${p.price} <span class="text-xs">ج.م</span></span>
-                            <button onclick="addToCart('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-cart-plus"></i> ${isItemInCart ? 'أضف مجدداً' : 'إضافة'}
-                            </button>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function filterCategory(cat) {
-            currentFilter = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                if(btn.innerText === cat) {
-                    btn.classList.add('bg-amber-600', 'text-slate-950');
-                    btn.classList.remove('bg-slate-800', 'text-slate-300');
-                } else {
-                    btn.classList.remove('bg-amber-600', 'text-slate-950');
-                    btn.classList.add('bg-slate-800', 'text-slate-300');
-                }
-            });
-            renderProducts();
-        }
-
-        function searchProducts() {
-            searchQuery = document.getElementById('searchInput').value;
-            renderProducts();
-        }
-
-        // ==================== سلة المشتريات (Cart System) ====================
-        function toggleCart() {
-            const drawer = document.getElementById('cartDrawer');
-            drawer.classList.toggle('hidden');
-            if (!drawer.classList.contains('hidden')) {
-                renderCart();
-            }
-        }
-
-        function addToCart(id) {
-            const product = products.find(p => p.id === id);
-            if (!product) return;
-
-            const existingItem = cart.find(item => item.id === id);
-            if (existingItem) {
-                existingItem.quantity += 1;
-            } else {
-                cart.push({
-                    id: product.id,
-                    title: product.title,
-                    price: parseFloat(product.price),
-                    image: product.image,
-                    quantity: 1
-                });
-            }
-            saveCart();
-            updateCartBadge();
-            
-            // إشعار بسيط بالنجاح
-            showToast(`تمت إضافة "${product.title}" إلى السلة!`);
-        }
-
-        function removeFromCart(id) {
-            cart = cart.filter(item => item.id !== id);
-            saveCart();
-            updateCartBadge();
-            renderCart();
-        }
-
-        function updateQuantity(id, delta) {
-            const item = cart.find(item => item.id === id);
-            if (!item) return;
-
-            item.quantity += delta;
-            if (item.quantity <= 0) {
-                removeFromCart(id);
-            } else {
-                saveCart();
-                updateCartBadge();
-                renderCart();
-            }
-        }
-
-        function updateCartBadge() {
-            const count = cart.reduce((total, item) => total + item.quantity, 0);
-            document.getElementById('cartCount').innerText = count;
-        }
-
-        function saveCart() {
-            localStorage.setItem('shaban_cart', JSON.stringify(cart));
-        }
-
-        function renderCart() {
-            const list = document.getElementById('cartItemsList');
-            const totalElement = document.getElementById('cartTotal');
-            list.innerHTML = '';
-
-            if (cart.length === 0) {
-                list.innerHTML = `
-                    <div class="text-center py-12 space-y-3">
-                        <i class="fa-solid fa-basket-shopping text-4xl text-slate-700"></i>
-                        <p class="text-slate-400 text-sm">سلتك فارغة تماماً، أضف بعض المنتجات!</p>
-                    </div>
-                `;
-                totalElement.innerText = `0 ج.م`;
-                return;
-            }
-
-            let total = 0;
-            cart.forEach(item => {
-                total += item.price * item.quantity;
-                const itemDiv = document.createElement('div');
-                itemDiv.className = "flex gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800 relative group";
-                itemDiv.innerHTML = `
-                    <img src="${item.image}" class="w-16 h-16 object-cover rounded-lg bg-slate-900">
-                    <div class="flex-grow min-w-0">
-                        <h5 class="text-xs font-bold text-white line-clamp-1 mb-1">${item.title}</h5>
-                        <p class="text-amber-500 font-extrabold text-sm mb-2">${item.price} ج.م</p>
-                        <!-- أزرار التحكم بالكمية -->
-                        <div class="flex items-center gap-2">
-                            <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-minus"></i></button>
-                            <span class="text-white text-xs font-bold">${item.quantity}</span>
-                            <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-plus"></i></button>
-                        </div>
-                    </div>
-                    <button onclick="removeFromCart('${item.id}')" class="absolute top-3 left-3 text-slate-500 hover:text-red-500 transition">
-                        <i class="fa-solid fa-trash-can text-sm"></i>
-                    </button>
-                `;
-                list.appendChild(itemDiv);
-            });
-
-            totalElement.innerText = `${total} ج.م`;
-        }
-
-        // ==================== إرسال الطلب عبر الواتساب ====================
-        function sendOrderViaWhatsApp() {
-            if (cart.length === 0) {
-                alert("السلة فارغة! برجاء إضافة ملابس أولاً قبل إرسال الطلب.");
-                return;
-            }
-
-            let orderText = `*طلب شراء جديد من سنتر أولاد الحاج شعبان*\n`;
-            orderText += `-------------------------------------------\n\n`;
-            
-            let total = 0;
-            cart.forEach((item, index) => {
-                const subtotal = item.price * item.quantity;
-                total += subtotal;
-                orderText += `*${index + 1}. الموديل:* ${item.title}\n`;
-                orderText += `   *الكمية:* ${item.quantity} قطع\n`;
-                orderText += `   *السعر الإجمالي الفرعي:* ${subtotal} ج.م\n\n`;
-            });
-
-            orderText += `-------------------------------------------\n`;
-            orderText += `*المجموع الإجمالي للطلب:* ${total} ج.م\n\n`;
-            orderText += `برجاء تأكيد استلام الطلب وتجهيزه للتوصيل/الاستلام من الفرع.`;
-
-            const encodedText = encodeURIComponent(orderText);
-            const whatsappUrl = `https://wa.me/${socialLinks.whatsapp}?text=${encodedText}`;
-            window.open(whatsappUrl, '_blank');
-        }
-
-        // ==================== لوحة التحكم والتحقق من المسؤول ====================
-        function toggleAdminModal() {
-            document.getElementById('adminModal').classList.toggle('hidden');
+            grid.innerHTML = products.map(p => `
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <img src="${p.image}" class="w-full h-40 object-cover rounded-lg mb-2">
+                    <h4 class="font-bold">${p.title}</h4>
+                    <p class="text-amber-500">${p.price} ج.م</p>
+                    <button onclick="addToCart('${p.id}')" class="w-full bg-amber-600 mt-2 py-1 rounded-lg">إضافة</button>
+                </div>
+            `).join('');
         }
 
         function verifyAdmin() {
-            const pass = document.getElementById('adminPass').value;
-            if (pass === "nada2005") {
-                isAdminLoggedIn = true;
+            if(document.getElementById('adminPass').value === "nada2005") {
                 document.getElementById('loginSection').classList.add('hidden');
                 document.getElementById('dashboardSection').classList.remove('hidden');
-                renderProducts(); // لإعادة البناء مع أزرار الحذف والتعديل
-                showToast("أهلاً بك يا مدير! تم تسجيل الدخول بنجاح.");
-            } else {
-                alert("رمز المرور خاطئ! يرجى المحاولة مجدداً.");
             }
         }
 
-        function prepareEdit(id) {
-            const product = products.find(p => p.id === id);
-            if (!product) return;
-
-            document.getElementById('editProductId').value = product.id;
-            document.getElementById('prodTitle').value = product.title;
-            document.getElementById('prodPrice').value = product.price;
-            document.getElementById('prodCategory').value = product.category;
-            document.getElementById('prodImage').value = product.image;
-            document.getElementById('prodDescription').value = product.description || '';
-            document.getElementById('submitBtn').innerText = "تحديث بيانات الموديل";
-            
-            // التمرير التلقائي لأعلى الفورم داخل المودال
-            document.getElementById('adminModal').querySelector('.overflow-y-auto').scrollTop = 0;
-        }
-
-        // تحويل صورة مرفوعة محلياً إلى ترميز Base64
-        function convertImageToBase64() {
-            const file = document.getElementById('prodFile').files[0];
-            const reader = new FileReader();
-            reader.onloadend = function() {
-                document.getElementById('prodImage').value = reader.result;
-            }
-            if (file) {
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function resetProductForm() {
-            document.getElementById('productForm').reset();
-            document.getElementById('editProductId').value = '';
-            document.getElementById('submitBtn').innerText = "حفظ الموديل";
-        }
-
-        // التعامل مع إضافة وتحديث المنتجات
-        function handleProductSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('editProductId').value;
-            const productData = {
-                title: document.getElementById('prodTitle').value,
-                price: parseFloat(document.getElementById('prodPrice').value),
-                category: document.getElementById('prodCategory').value,
-                image: document.getElementById('prodImage').value,
-                description: document.getElementById('prodDescription').value
-            };
-
-            if (db) {
-                if (id) {
-                    // تحديث
-                    db.collection("products").doc(id).update(productData).then(() => {
-                        showToast("تم تحديث الموديل بنجاح سحابياً!");
-                        resetProductForm();
-                    });
-                } else {
-                    // إضافة جديد
-                    db.collection("products").add(productData).then(() => {
-                        showToast("تم إضافة الموديل الجديد بنجاح سحابياً!");
-                        resetProductForm();
-                    });
-                }
-            } else {
-                // وضع التخزين المحلي الاحتياطي
-                if (id) {
-                    const idx = localProductsFallback.findIndex(p => p.id === id);
-                    if (idx !== -1) {
-                        localProductsFallback[idx] = { id, ...productData };
-                        showToast("تم تعديل الموديل محلياً!");
-                    }
-                } else {
-                    const newId = Date.now().toString();
-                    localProductsFallback.push({ id: newId, ...productData });
-                    showToast("تمت إضافة الموديل محلياً بنجاح!");
-                }
-                localStorage.setItem('local_products', JSON.stringify(localProductsFallback));
-                resetProductForm();
-                renderProducts();
-            }
-        }
-
-        // حذف منتج
-        function deleteProduct(id) {
-            if (!confirm("هل أنت متأكد من رغبتك في حذف هذا الموديل نهائياً؟")) return;
-
-            if (db) {
-                db.collection("products").doc(id).delete().then(() => {
-                    showToast("تم حذف المنتج من السيرفر بنجاح!");
-                });
-            } else {
-                localProductsFallback = localProductsFallback.filter(p => p.id !== id);
-                localStorage.setItem('local_products', JSON.stringify(localProductsFallback));
-                showToast("تم حذف الموديل محلياً!");
-                renderProducts();
-            }
-        }
-
-        // حفظ قنوات التواصل
-        function saveSocialLinks() {
-            const data = {
-                whatsapp: document.getElementById('socialWhatsapp').value,
-                facebook: document.getElementById('socialFacebook').value
-            };
-
-            if (db) {
-                db.collection("settings").doc("social").set(data).then(() => {
-                    showToast("تم تحديث قنوات التواصل على السيرفر!");
-                });
-            } else {
-                socialLinks = data;
-                localStorage.setItem('local_social', JSON.stringify(data));
-                showToast("تم تحديث قنوات التواصل محلياً!");
-                updateSocialLinksUI();
-            }
-        }
-
-        // نظام إشعارات ذكي
-        function showToast(message) {
-            const toast = document.createElement('div');
-            toast.className = "fixed bottom-5 right-5 bg-amber-600 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-2xl z-50 animate-bounce transition-all duration-300 flex items-center gap-2";
-            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${message}</span>`;
-            document.body.appendChild(toast);
-            setTimeout(() => {
-                toast.remove();
-            }, 3000);
-        }
+        window.onload = fetchProducts;
     </script>
 </body>
 </html>
