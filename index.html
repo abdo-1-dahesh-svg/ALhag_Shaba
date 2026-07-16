@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>سنتر أولاد الحاج شعبان</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -10,16 +9,16 @@
 </head>
 <body class="bg-slate-950 text-slate-100 p-4">
 
-    <!-- Header -->
     <header class="flex justify-between items-center mb-6">
         <h1 class="text-xl font-bold">سنتر أولاد الحاج شعبان</h1>
-        <button onclick="document.getElementById('adminModal').classList.remove('hidden')" class="bg-slate-800 p-2 rounded-lg">إدارة</button>
+        <div>
+            <button onclick="toggleCart()" class="bg-slate-800 p-2 rounded-lg ml-2">السلة</button>
+            <button onclick="toggleAdminModal()" class="bg-slate-800 p-2 rounded-lg">الإدارة</button>
+        </div>
     </header>
 
-    <!-- Products -->
     <div id="productsGrid" class="grid grid-cols-2 gap-4"></div>
 
-    <!-- Admin Modal -->
     <div id="adminModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4">
         <div class="bg-slate-900 p-6 rounded-xl w-full max-w-sm">
             <input type="password" id="adminPass" placeholder="كلمة المرور" class="w-full bg-slate-800 p-2 mb-2 rounded">
@@ -33,6 +32,7 @@
     </div>
 
     <script>
+        // إعدادات Firebase الخاصة بك
         const firebaseConfig = {
             apiKey: "AIzaSyCncGJsRA5KPvrytgKCNP6GximHchm6UKk",
             authDomain: "elhg-shaban.firebaseapp.com",
@@ -46,32 +46,14 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // دالة إضافة المنتج
-        function addProduct() {
-            const title = document.getElementById('prodTitle').value;
-            const price = document.getElementById('prodPrice').value;
-
-            if(title && price) {
-                db.collection("products").add({
-                    title: title,
-                    price: price,
-                    image: "https://via.placeholder.com/150" 
-                }).then(() => {
-                    alert("تمت الإضافة بنجاح!");
-                    location.reload(); 
-                }).catch(err => alert("خطأ: " + err.message));
-            }
+        // وظائف الأزرار (عرفناها بشكل عام عشان تشتغل)
+        function toggleAdminModal() {
+            document.getElementById('adminModal').classList.toggle('hidden');
         }
 
-        // دالة جلب المنتجات
-        db.collection("products").onSnapshot(snapshot => {
-            const grid = document.getElementById('productsGrid');
-            grid.innerHTML = "";
-            snapshot.forEach(doc => {
-                const p = doc.data();
-                grid.innerHTML += `<div class="bg-slate-900 p-4 rounded-lg"><h4>${p.title}</h4><p class="text-amber-500">${p.price} ج.م</p></div>`;
-            });
-        });
+        function toggleCart() {
+            alert("السلة ستفتح قريباً!");
+        }
 
         function verifyAdmin() {
             if(document.getElementById('adminPass').value === "nada2005") {
@@ -81,6 +63,27 @@
                 alert("كلمة المرور غلط!");
             }
         }
+
+        function addProduct() {
+            const title = document.getElementById('prodTitle').value;
+            const price = document.getElementById('prodPrice').value;
+            if(title && price) {
+                db.collection("products").add({ title, price }).then(() => {
+                    alert("تمت الإضافة!");
+                    location.reload();
+                });
+            }
+        }
+
+        // عرض المنتجات
+        db.collection("products").onSnapshot(snapshot => {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = "";
+            snapshot.forEach(doc => {
+                const p = doc.data();
+                grid.innerHTML += `<div class="bg-slate-900 p-4 rounded-lg"><h4>${p.title}</h4><p class="text-amber-500">${p.price} ج.م</p></div>`;
+            });
+        });
     </script>
 </body>
 </html>
