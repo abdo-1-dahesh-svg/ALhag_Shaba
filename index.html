@@ -3,37 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سنتر أولاد الحاج شعبان</title>
+    <title>سنتر أولاد الحاج شعبان للملابس</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // الحل الجذري لمشكلة الـ ReferenceError:
-        // بنعرف دالة وهمية في البداية عشان الموقع ميكرش
-        window.renderApp = () => { console.log("جاري تهيئة النظام..."); };
+        // "مظلة الأمان": بنعرف الدالة كدالة فارغة عشان ميعملش خطأ لو اتنادت قبل تحميل الفايربيز
+        window.renderApp = () => console.log("جاري تهيئة البيانات...");
     </script>
 </head>
 <body class="bg-black text-white p-4">
 
     <div id="app-root">
-        <header class="flex justify-between items-center mb-6">
+        <header class="flex justify-between items-center mb-6 border-b border-gray-800 pb-4">
             <h1 class="text-xl font-bold">سنتر أولاد الحاج شعبان</h1>
-            <button onclick="document.getElementById('login-modal').classList.remove('hidden')" class="bg-gray-800 p-2 rounded-lg">إدارة</button>
+            <button onclick="document.getElementById('login-modal').classList.remove('hidden')" class="bg-gray-800 p-2 rounded-lg text-sm">الإدارة</button>
         </header>
         <div id="productsGrid" class="grid grid-cols-2 gap-4">
-            <p>جاري تحميل المنتجات...</p>
+            <p class="col-span-2 text-center text-gray-500">جاري تحميل المنتجات...</p>
         </div>
     </div>
 
-    <div id="login-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center p-4">
-        <div class="bg-gray-900 p-6 rounded-xl w-full max-w-sm">
-            <h3 class="mb-4 text-center">لوحة التحكم</h3>
-            <input type="password" id="adminPass" placeholder="كلمة المرور" class="w-full bg-gray-800 p-2 mb-4 rounded text-white">
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-50">
+        <div class="bg-gray-900 p-6 rounded-xl w-full max-w-sm border border-gray-700">
+            <h3 class="mb-4 text-center font-bold">لوحة التحكم</h3>
+            <input type="password" id="adminPass" placeholder="كلمة المرور" class="w-full bg-gray-800 p-2 mb-4 rounded text-white border border-gray-700">
             <div id="adminControls" class="hidden">
-                <input type="text" id="prodTitle" placeholder="اسم المنتج" class="w-full bg-gray-800 p-2 mb-2 rounded text-white">
-                <input type="number" id="prodPrice" placeholder="السعر" class="w-full bg-gray-800 p-2 mb-2 rounded text-white">
-                <button onclick="addProduct()" class="w-full bg-green-600 p-2 rounded mb-2">حفظ المنتج</button>
+                <input type="text" id="prodTitle" placeholder="اسم المنتج" class="w-full bg-gray-800 p-2 mb-2 rounded text-white border border-gray-700">
+                <input type="number" id="prodPrice" placeholder="السعر" class="w-full bg-gray-800 p-2 mb-4 rounded text-white border border-gray-700">
+                <button onclick="addProduct()" class="w-full bg-green-600 p-2 rounded mb-2 font-bold">حفظ المنتج</button>
             </div>
-            <button id="loginBtn" onclick="verifyAdmin()" class="w-full bg-amber-600 p-2 rounded">دخول</button>
-            <button onclick="document.getElementById('login-modal').classList.add('hidden')" class="w-full mt-2 text-gray-500">إغلاق</button>
+            <button id="loginBtn" onclick="verifyAdmin()" class="w-full bg-amber-600 p-2 rounded font-bold">دخول</button>
+            <button onclick="document.getElementById('login-modal').classList.add('hidden')" class="w-full mt-2 text-gray-500 text-sm">إغلاق</button>
         </div>
     </div>
 
@@ -56,22 +55,26 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        signInAnonymously(auth).catch(console.error);
+        signInAnonymously(auth).catch(err => console.error("Auth error:", err));
 
-        // الدالة الحقيقية للريندر
+        // تعيين الدالة الحقيقية للريندر
         window.renderApp = (products) => {
             const grid = document.getElementById('productsGrid');
             grid.innerHTML = "";
+            if(products.length === 0) {
+                grid.innerHTML = '<p class="col-span-2 text-center text-gray-500">لا توجد منتجات حالياً</p>';
+                return;
+            }
             products.forEach(p => {
                 grid.innerHTML += `
                     <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
-                        <h4 class="font-bold">${p.title}</h4>
-                        <p class="text-amber-500">${p.price} ج.م</p>
+                        <h4 class="font-bold mb-1">${p.title}</h4>
+                        <p class="text-amber-500 font-semibold">${p.price} ج.م</p>
                     </div>`;
             });
         };
 
-        // الاستماع للبيانات
+        // جلب البيانات
         onSnapshot(collection(db, "products"), (snapshot) => {
             const data = snapshot.docs.map(d => d.data());
             window.renderApp(data);
@@ -90,7 +93,7 @@
             const price = document.getElementById('prodPrice').value;
             if(title && price) {
                 await addDoc(collection(db, "products"), { title, price });
-                alert("تم الإضافة!");
+                alert("تمت الإضافة بنجاح!");
                 location.reload();
             }
         };
